@@ -1,12 +1,20 @@
 
 import React, { useState, useEffect } from "react";
-
-export default function Perfil({ sesion, cambiarPagina }) {
+import EditarPerfil from "./EditarPerfil.jsx";
+import EliminarCuenta from "./EliminarCuenta.jsx";
+import Historial from "./Historial.jsx";
+export default function Perfil({
+  sesion,
+  cambiarPagina,
+  cerrarSesion
+}) {
 
   const [usuario, setUsuario] = useState(null);
   const [estadisticas, setEstadisticas] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [editando, setEditando] = useState(false);
+  const [mensajeEdicion, setMensajeEdicion] = useState("");
 
   useEffect(() => {
 
@@ -88,6 +96,142 @@ export default function Perfil({ sesion, cambiarPagina }) {
 
   }, [sesion]);
 
+
+  async function guardarPerfil(datosActualizados) {
+
+    setMensajeEdicion("");
+
+    const token = sessionStorage.getItem("casinoToken");
+
+    if (!token) {
+      throw new Error("No hay una sesión válida.");
+    }
+
+    const respuesta = await fetch("/api/perfil", {
+
+      method: "PATCH",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      },
+
+      body: JSON.stringify(datosActualizados)
+
+    });
+
+    let datos = {};
+
+    try {
+      datos = await respuesta.json();
+    } catch {
+      // La respuesta del servidor no contiene JSON.
+    }
+
+    if (respuesta.status === 404 ||
+        respuesta.status === 405) {
+
+      throw new Error(
+        "La edición todavía no está implementada en el backend."
+      );
+    }
+
+    if (respuesta.status === 401) {
+
+      throw new Error(
+        "Tu sesión no es válida. Inicia sesión nuevamente."
+      );
+    }
+
+    if (!respuesta.ok) {
+
+      throw new Error(
+        datos.error || "No se pudo actualizar el perfil."
+      );
+    }
+
+    const usuarioActualizado =
+      datos.usuario && typeof datos.usuario === "object"
+        ? datos.usuario
+        : { ...usuario, ...datosActualizados };
+
+    setUsuario(usuarioActualizado);
+
+    setEditando(false);
+
+    setMensajeEdicion(
+      "Perfil actualizado correctamente."
+    );
+
+  }
+
+
+  async function solicitarEliminacionCuenta() {
+
+    const token = sessionStorage.getItem("casinoToken");
+
+    if (!token) {
+      throw new Error(
+        "No existe una sesión activa."
+      );
+    }
+
+    if (typeof cerrarSesion !== "function") {
+      throw new Error(
+        "No está disponible la función de cierre de sesión."
+      );
+    }
+
+    const respuesta = await fetch("/api/perfil", {
+
+      method: "DELETE",
+
+      headers: {
+        Authorization: "Bearer " + token
+      }
+
+    });
+
+    let datos = {};
+
+    try {
+      datos = await respuesta.json();
+    } catch {
+      // El servidor puede responder sin contenido.
+    }
+
+    if (
+      respuesta.status === 404 ||
+      respuesta.status === 405
+    ) {
+      throw new Error(
+        "La eliminación de cuentas todavía no está implementada en el backend."
+      );
+    }
+
+    if (respuesta.status === 401) {
+      throw new Error(
+        "Tu sesión no es válida. Inicia sesión nuevamente."
+      );
+    }
+
+    if (respuesta.status === 403) {
+      throw new Error(
+        "No tienes autorización para realizar esta operación."
+      );
+    }
+
+    if (!respuesta.ok) {
+      throw new Error(
+        datos.error || "No se pudo eliminar la cuenta."
+      );
+    }
+
+    // Cerrar sesión después de confirmar la eliminación.
+    cerrarSesion();
+
+  }
+
   // Si no hay sesión iniciada
   if (!sesion) {
     return (
@@ -140,6 +284,31 @@ export default function Perfil({ sesion, cambiarPagina }) {
 
       <h2>Perfil del jugador</h2>
 
+      <button
+        className="boton"
+        onClick={() => {
+          setMensajeEdicion("");
+          setEditando(true);
+        }}
+        disabled={editando}
+      >
+        Editar perfil
+      </button>
+
+      {mensajeEdicion && (
+        <p className="mensaje-perfil" role="status">
+          {mensajeEdicion}
+        </p>
+      )}
+
+      {editando && usuario && (
+        <EditarPerfil
+          usuario={usuario}
+          onGuardar={guardarPerfil}
+          onCancelar={() => setEditando(false)}
+        />
+      )}
+
       <p>Nombre: {usuario.nombre}</p>
 
       <p>Usuario: {usuario.usuario}</p>
@@ -173,6 +342,10 @@ export default function Perfil({ sesion, cambiarPagina }) {
       <p>
         Partidas perdidas: {estadisticas.partidasPerdidas}
       </p>
+      <Historial sesion={sesion} />
+      <EliminarCuenta
+        onEliminar={solicitarEliminacionCuenta}
+      />
 
       <h3>Volver</h3>
 

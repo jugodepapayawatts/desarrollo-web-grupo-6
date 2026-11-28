@@ -78,10 +78,12 @@ function App() {
   />
 )}
 
-        {pagina === "perfil" && (
+
+{pagina === "perfil" && (
   <Perfil
     sesion={sesion}
     cambiarPagina={setPagina}
+    cerrarSesion={cerrarSesion}
   />
 )}
 
