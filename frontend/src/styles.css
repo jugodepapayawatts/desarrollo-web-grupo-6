@@ -1,0 +1,363 @@
+/* Cuerpo general */
+body {
+    background-color: #160b2e;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+}
+
+/* Titulo principal */
+.title {
+    color: gold;
+    font-size: 40px;
+    margin-bottom: 5px;
+}
+
+/* bienvenida */
+body > p {
+    color: white;
+    font-size: 20px;
+}
+
+/* juegos disponibles */
+body > h2 {
+    color: gold;
+    margin-top: 40px;
+    font-size: 25px;
+}
+
+/* juegos de la pagina*/
+.juegos {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin: 40px;
+}
+
+/* Botones de los juegos */
+.boton_juego {
+    width: 180px;
+    height: 280px;
+    background-color: black;
+    border: 2px solid gold;
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+}
+
+/* Efecto para los botones */
+.boton_juego:hover {
+    transform: scale(1.05);
+}
+
+/* Imagen de los juegos*/
+.boton_juego img {
+    width: 150px;
+    height: 190px;
+    border-radius: 10px;
+}
+
+/* nombre del juego */
+.boton_juego p {
+    color: gold;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* titulo de crear cuenta */
+body > h1:not(.title) {
+    color: gold;
+    margin-top: 50px;
+}
+
+/* formulario para ingresar*/
+form {
+    background-color: black;
+    border: 2px solid gold;
+    border-radius: 10px;
+    padding: 25px;
+    max-width: 450px;
+    margin: 20px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* bloques para escribir */
+form label {
+    color: white;
+    text-align: left;
+    display: block;
+    font-weight: bold;
+}
+
+/* bloques para escribir */
+form input:not([type="checkbox"]),
+form select {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid gold;
+    box-sizing: border-box;
+    font-size: 16px;
+    margin: 0;
+}
+
+form input[type="checkbox"] {
+    width: auto;
+    margin: 0 8px 0 0;
+    transform: scale(1.1);
+    accent-color: gold;
+}
+
+#terminos + label {
+    display: inline;
+    vertical-align: middle;
+}
+
+/* boton para crear la cuenta */
+input[type="submit"] {
+    background-color: gold;
+    color: black;
+    font-size: 18px;
+    padding: 20px 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Efecto del boton de crear cuenta*/
+input[type="submit"]:hover {
+    transform: scale(1.05);
+}
+
+.barra_superior {
+    text-align: right;
+}
+
+/* Boton inicio*/
+.boton_inicio {
+    background-color: gold;
+    color: black;
+    font-size: 18px;
+    padding: 20px 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-block;
+    margin-left: 80px;
+}
+
+.boton_inicio:hover {
+    transform: scale(1.05);
+}
+
+/* Barra para moverse */
+.moverse {
+    margin: 20px;
+}
+
+.moverse a {
+    color: gold;
+    margin: 20px;
+    font-weight: bold;
+}
+
+/* Perfil jugador */
+.panel {
+    background-color: black;
+    border: 2px solid gold;
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 500px;
+    margin: 30px auto;
+}
+
+.panel h2 {
+    color: gold;
+}
+
+.panel h3 {
+    color: gold;
+}
+
+.panel p {
+    font-size: 18px;
+}
+
+/* Informacion juegos */
+.informacion {
+    background-color: black;
+    border: 2px solid gold;
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 500px;
+    margin: 30px auto;
+}
+
+.informacion h2 {
+    color: gold;
+}
+
+.informacion p {
+    font-size: 20px;
+}
+
+/* Volver */
+.boton {
+    background-color: gold;
+    color: black;
+    padding: 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    display: inline-block;
+    margin: 10px;
+}
+
+.boton:hover {
+    transform: scale(1.05);
+}
+
+
+/* Adaptar a pantallas */
+.juegos {
+    flex-wrap: wrap;
+}
+
+img {
+    max-width: 100%;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 12px;
+    }
+
+    .juegos {
+        gap: 15px;
+        margin: 20px 0;
+    }
+
+    .title {
+        font-size: 32px;
+    }
+}
+
+@media (max-width: 390px) {
+    .boton_juego {
+        width: 150px;
+        height: 245px;
+    }
+
+    .boton_juego img {
+        max-width: 100%;
+        height: 160px;
+        object-fit: contain;
+    }
+}
+
+.boton_juego:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Navegacion React */
+.moverse button {
+    background: transparent;
+    border: none;
+    color: gold;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 10px 20px;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+/* Barra superior adaptable */
+.barra_superior {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.barra_superior .boton_inicio {
+    margin-left: 0;
+}
+
+/* Navegacion mediante teclado */
+button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 4px;
+}
+
+/* Adaptacion a celulares */
+@media (max-width: 600px) {
+    .barra_superior {
+        justify-content: center;
+    }
+
+    .boton_inicio {
+        font-size: 14px;
+        padding: 12px;
+    }
+
+    .moverse button {
+        margin: 8px;
+    }
+}
+/* Formulario de inicio de sesion en React */
+.titulo_formulario {
+    color: gold;
+    margin-top: 30px;
+}
+
+#aviso_login {
+    min-height: 20px;
+    color: white;
+}
+
+form input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+/* Perfil del jugador en React */
+#perfil strong {
+    color: gold;
+    font-size: 24px;
+}
+
+#perfil {
+    overflow-wrap: anywhere;
+}
+
+#perfil button {
+    cursor: pointer;
+}
+
+#perfil p {
+    margin: 15px 0;
+}
+/* Registro de usuarios en React */
+
+#aviso_cuenta {
+    min-height: 20px;
+    overflow-wrap: anywhere;
+}
+
+#aviso_cuenta.mensaje_exito {
+    color: lightgreen;
+    font-weight: bold;
+}
+
+.terminos_registro {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 15px 0;
+}
