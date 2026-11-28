@@ -193,7 +193,7 @@ app.post("/api/dados/jugar", async (req, res) => {
 
   if (!apuestaValida ||
       !Number.isSafeInteger(monto) ||
-      monto < 1 || monto > 1000 ||
+      monto < 1 ||
       typeof solicitudId !== "string" ||
       !/^[0-9a-f-]{36}$/i.test(solicitudId)) {
     return res.status(400).json({ error: "Apuesta inválida" });
@@ -322,7 +322,7 @@ app.post("/api/ruleta/jugar", async (req, res) => {
 
   if (!apuestasValidas.includes(apuesta) ||
       !Number.isSafeInteger(monto) ||
-      monto < 1 || monto > 1000 ||
+      monto < 1 ||
       typeof solicitudId !== "string" ||
       !/^[0-9a-f-]{36}$/i.test(solicitudId)) {
     return res.status(400).json({ error: "Apuesta inválida" });
@@ -586,7 +586,7 @@ app.post("/api/blackjack/jugar", async (req, res) => {
       typeof solicitudId !== "string" ||
       !/^[0-9a-f-]{36}$/i.test(solicitudId) ||
       (accion === "iniciar" &&
-        (!Number.isSafeInteger(monto) || monto < 1 || monto > 1000)) ||
+        (!Number.isSafeInteger(monto) || monto < 1 )) ||
       (["pedir", "plantarse"].includes(accion) &&
         (!Number.isSafeInteger(paso) || paso < 1))) {
     return res.status(400).json({ error: "Solicitud inválida" });
