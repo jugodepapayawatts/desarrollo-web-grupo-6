@@ -1,0 +1,175 @@
+
+/* Blackjack en React */
+
+.contenedor-blackjack,
+.contenedor-blackjack * {
+    box-sizing: border-box;
+}
+
+.contenedor-blackjack {
+    width: 100%;
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 24px;
+    background-color: #160b2e;
+    border: 2px solid gold;
+    border-radius: 12px;
+    color: white;
+    text-align: center;
+}
+
+.contenedor-blackjack h1 {
+    color: gold;
+    font-size: clamp(26px, 4vw, 40px);
+    margin: 20px 0 30px;
+}
+
+.contenedor-blackjack h2 {
+    color: gold;
+    font-size: 25px;
+    margin-top: 25px;
+}
+
+/* Cartas */
+
+.contenedor-blackjack .cartas-blackjack {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px auto;
+    min-height: 180px;
+}
+
+.contenedor-blackjack .cartas-blackjack img {
+    height: 180px;
+    width: 130px;
+    margin: 5px;
+    border-radius: 5px;
+    object-fit: contain;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.35);
+}
+
+/* Botones */
+
+.contenedor-blackjack button {
+    min-height: 50px;
+    min-width: 110px;
+    padding: 10px 18px;
+    font-size: 18px;
+    font-weight: bold;
+    background-color: gold;
+    color: black;
+    border: 2px solid gold;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 10px;
+    transition: transform 0.2s ease,
+                background-color 0.2s ease;
+}
+
+.contenedor-blackjack button:hover:not(:disabled) {
+    background-color: #e6bd00;
+    transform: scale(1.05);
+}
+
+.contenedor-blackjack button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.contenedor-blackjack button:focus-visible,
+.contenedor-blackjack input:focus-visible {
+    outline: 3px solid #8ab9ff;
+    outline-offset: 3px;
+}
+
+/* Resultado */
+
+.contenedor-blackjack .resultado-blackjack {
+    color: gold;
+    font-size: 28px;
+    font-weight: bold;
+    margin-top: 20px;
+    min-height: 30px;
+}
+
+/* Panel de apuesta */
+
+.contenedor-blackjack .panel-blackjack {
+    background-color: #1a0f3b;
+    padding: 20px;
+    border: 1px solid gold;
+    border-radius: 10px;
+    margin: 20px auto;
+    max-width: 600px;
+}
+
+.contenedor-blackjack .saldo-blackjack {
+    color: gold;
+    font-size: 20px;
+}
+
+.contenedor-blackjack .instruccion-apuesta {
+    color: gold;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.contenedor-blackjack label {
+    display: block;
+    color: gold;
+    margin-bottom: 10px;
+}
+
+.contenedor-blackjack input {
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    margin: 10px auto;
+    padding: 12px;
+    border: 2px solid gold;
+    border-radius: 8px;
+    background-color: white;
+    color: black;
+    font-size: 16px;
+}
+
+.contenedor-blackjack .mensaje-blackjack {
+    min-height: 24px;
+    overflow-wrap: anywhere;
+}
+
+.contenedor-blackjack .acciones-blackjack {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* Adaptacion a celulares */
+
+@media (max-width: 600px) {
+
+    .contenedor-blackjack {
+        padding: 12px;
+    }
+
+    .contenedor-blackjack .cartas-blackjack {
+        min-height: 120px;
+        gap: 5px;
+    }
+
+    .contenedor-blackjack .cartas-blackjack img {
+        width: 78px;
+        height: 110px;
+        margin: 3px;
+    }
+
+    .contenedor-blackjack button {
+        font-size: 15px;
+        min-width: 90px;
+        margin: 5px;
+    }
+}
