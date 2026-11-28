@@ -1,0 +1,149 @@
+/* Zona de eliminacion de cuenta - Casino Nova */
+
+.zona-eliminar-cuenta,
+.zona-eliminar-cuenta * {
+    box-sizing: border-box;
+}
+
+.zona-eliminar-cuenta {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    margin: 20px 0;
+    padding: 20px;
+
+    background-color: #100b17;
+    border: 1px solid #8b2525;
+    border-radius: 10px;
+
+    color: white;
+    text-align: center;
+}
+
+
+.zona-eliminar-cuenta h3 {
+    color: #ff7777;
+    margin-bottom: 12px;
+}
+
+.zona-eliminar-cuenta p {
+    line-height: 1.5;
+}
+
+/* Boton principal */
+
+.boton-eliminar-cuenta {
+    background-color: #711d1d;
+    color: white;
+
+    border: 2px solid #d94a4a;
+    border-radius: 8px;
+
+    padding: 12px 20px;
+    margin-top: 12px;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.boton-eliminar-cuenta:hover:not(:disabled) {
+    background-color: #a32323;
+}
+
+/* Confirmacion */
+
+.confirmacion-eliminar {
+    margin-top: 20px;
+    padding: 22px;
+
+    background-color: #080808;
+    border: 2px solid gold;
+    border-radius: 10px;
+}
+
+.confirmacion-eliminar h3 {
+    color: #ff7777;
+}
+
+.confirmacion-eliminar p {
+    color: #dddddd;
+}
+
+/* Acciones */
+
+.acciones-eliminar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 20px;
+}
+
+.confirmar-eliminacion,
+.cancelar-eliminacion {
+    min-height: 44px;
+    padding: 12px 18px;
+
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.confirmar-eliminacion {
+    background-color: #a32323;
+    border: 2px solid #e05252;
+    color: white;
+}
+
+.cancelar-eliminacion {
+    background-color: transparent;
+    border: 2px solid gold;
+    color: gold;
+}
+
+.confirmar-eliminacion:hover:not(:disabled) {
+    background-color: #cc3030;
+}
+
+.cancelar-eliminacion:hover:not(:disabled) {
+    background-color: #332500;
+}
+
+.confirmar-eliminacion:disabled,
+.cancelar-eliminacion:disabled,
+.boton-eliminar-cuenta:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.error-eliminacion {
+    color: #ff7777 !important;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.confirmacion-eliminar button:focus-visible,
+.boton-eliminar-cuenta:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+
+    .zona-eliminar-cuenta {
+        padding: 14px;
+    }
+
+    .acciones-eliminar {
+        flex-direction: column;
+    }
+
+    .acciones-eliminar button {
+        width: 100%;
+    }
+
+}

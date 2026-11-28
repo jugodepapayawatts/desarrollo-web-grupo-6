@@ -1,0 +1,179 @@
+.historial-perfil,
+.historial-perfil * {
+    box-sizing: border-box;
+}
+
+.historial-perfil {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    margin: 25px 0;
+    padding: 20px;
+
+    background-color: #100b17;
+    border: 1px solid #806c00;
+    border-radius: 10px;
+
+    color: white;
+    text-align: left;
+}
+
+.historial-perfil > h3 {
+    color: gold;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.historial-descripcion {
+    text-align: center;
+    color: #cccccc;
+    margin-bottom: 20px;
+}
+
+.historial-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.historial-partida {
+    width: 100%;
+    min-width: 0;
+
+    padding: 16px;
+
+    background-color: #080808;
+    border: 1px solid #554400;
+    border-radius: 9px;
+}
+
+.historial-partida-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    margin-bottom: 16px;
+}
+
+.historial-partida-cabecera h4 {
+    color: gold;
+    margin: 0 0 5px;
+}
+
+.historial-partida-cabecera time {
+    color: #aaaaaa;
+    font-size: 13px;
+}
+
+/* RESULTADOS */
+
+.historial-estado {
+    padding: 6px 12px;
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.historial-estado.ganada {
+    color: #75e49b;
+    background-color: #123c23;
+}
+
+.historial-estado.perdida {
+    color: #ff8585;
+    background-color: #481919;
+}
+
+.historial-estado.empate {
+    color: #f5d36c;
+    background-color: #493b12;
+}
+
+.historial-estado.en_curso {
+    color: #8fcaff;
+    background-color: #142e49;
+}
+
+.historial-estado.desconocido {
+    color: #cccccc;
+    background-color: #333333;
+}
+
+/* INFORMACION DE CADA PARTIDA */
+
+.historial-datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.historial-datos div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.historial-datos span {
+    color: #aaaaaa;
+    font-size: 13px;
+}
+
+.historial-datos strong {
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+.historial-datos strong.positivo {
+    color: #75e49b;
+}
+
+.historial-datos strong.negativo {
+    color: #ff8585;
+}
+
+.historial-datos strong.neutro {
+    color: #f5d36c;
+}
+
+/* MENSAJES */
+
+.historial-vacio {
+    text-align: center;
+    color: #cccccc;
+    padding: 20px;
+}
+
+.historial-error {
+    color: #ff8585;
+    text-align: center;
+    font-weight: bold;
+    padding: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+
+    .historial-perfil {
+        padding: 14px;
+    }
+
+    .historial-partida {
+        padding: 12px;
+    }
+
+    .historial-datos {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .historial-partida-cabecera {
+        align-items: flex-start;
+    }
+
+}

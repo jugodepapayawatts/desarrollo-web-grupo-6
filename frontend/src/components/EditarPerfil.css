@@ -1,0 +1,201 @@
+
+/* Edicion de perfil - Casino Nova */
+
+.editar-perfil,
+.editar-perfil * {
+    box-sizing: border-box;
+}
+
+.editar-perfil {
+    width: 100%;
+    max-width: 550px;
+    margin: 25px auto;
+    padding: 25px;
+
+    background-color: black;
+    color: white;
+
+    border: 2px solid gold;
+    border-radius: 12px;
+
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.15);
+
+    font-family: Arial, sans-serif;
+}
+
+.editar-perfil h2 {
+    color: gold;
+    text-align: center;
+    margin: 0 0 15px;
+}
+
+.editar-perfil .descripcion-edicion {
+    color: #d9d9d9;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* Campos del formulario */
+
+.editar-perfil .campo-edicion {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+.editar-perfil label {
+    color: gold;
+    font-weight: bold;
+}
+
+.editar-perfil input {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px;
+
+    background-color: #160b2e;
+    color: white;
+
+    border: 1px solid gold;
+    border-radius: 8px;
+
+    font-size: 16px;
+}
+
+.editar-perfil input:focus {
+    outline: 2px solid gold;
+    outline-offset: 2px;
+}
+
+.editar-perfil input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Botones */
+
+.editar-perfil .acciones-edicion {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 25px;
+}
+
+.editar-perfil button {
+    min-height: 44px;
+    padding: 12px 20px;
+
+    border: 2px solid gold;
+    border-radius: 8px;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.editar-perfil .guardar-edicion {
+    background-color: gold;
+    color: black;
+}
+
+.editar-perfil .cancelar-edicion {
+    background-color: transparent;
+    color: gold;
+}
+
+.editar-perfil button:hover:not(:disabled) {
+    transform: scale(1.03);
+}
+
+.editar-perfil button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.editar-perfil button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+}
+
+/* Mensajes */
+
+.editar-perfil .mensaje-edicion {
+    margin-top: 15px;
+    text-align: center;
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+.editar-perfil .error-edicion {
+    color: #ff8080;
+}
+
+.editar-perfil .aviso-edicion {
+    color: #d9d9d9;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Adaptacion a celulares */
+
+@media (max-width: 600px) {
+
+    .editar-perfil {
+        padding: 16px;
+        margin: 15px auto;
+    }
+
+    .editar-perfil .acciones-edicion {
+        flex-direction: column;
+    }
+
+    .editar-perfil button {
+        width: 100%;
+    }
+}
+
+/* Boton para abrir la edicion */
+
+.boton-editar-perfil {
+    background-color: gold;
+    color: black;
+    border: 2px solid gold;
+    border-radius: 8px;
+
+    padding: 12px 20px;
+    margin: 15px 0;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.boton-editar-perfil:hover:not(:disabled) {
+    background-color: #e6bd00;
+    transform: scale(1.05);
+}
+
+.boton-editar-perfil:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.boton-editar-perfil:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+}
+
+.mensaje-perfil {
+    color: gold;
+    font-weight: bold;
+    margin: 15px 0;
+}
