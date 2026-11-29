@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -16,7 +15,9 @@ import Blackjack from "./components/Blackjack.jsx";
 import "./styles.css";
 
 function App() {
-  const [pagina, setPagina] = useState("inicio");
+  const [pagina, setPagina] = useState(
+    () => (sessionStorage.getItem("casinoToken") ? "perfil" : "inicio")
+  );
 
   const [sesion, setSesion] = useState(
     () => Boolean(sessionStorage.getItem("casinoToken"))
@@ -35,7 +36,23 @@ function App() {
   setSesion(true);
   setPagina("perfil");
 }
-  function cerrarSesion() {
+  async function cerrarSesion() {
+    const token = sessionStorage.getItem("casinoToken");
+
+    // Invalidar el token en el servidor (POST /api/logout responde 204).
+    // Si falla la red o el token ya no sirve (por ejemplo, tras eliminar
+    // la cuenta), igualmente se cierra la sesión en el navegador.
+    try {
+      if (token) {
+        await fetch("/api/logout", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + token }
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
+
     sessionStorage.removeItem("casinoToken");
     sessionStorage.removeItem("usuarioCasino");
 
