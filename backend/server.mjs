@@ -70,6 +70,12 @@ async function autenticar(req, res, next) {
     });
   }
 
+  if ((datos.v ?? 0) !== (usuario.tokenVersion ?? 0)) {
+    return res.status(401).json({
+      error: "Sesión inválida o vencida"
+    });
+  }
+
   req.usuario = usuario;
   next();
 }
@@ -160,7 +166,10 @@ app.post("/api/login", async (req, res) => {
     }
 
     const token = jwt.sign(
-      { sub: encontrado._id.toString() },
+      {
+        sub: encontrado._id.toString(),
+        v: encontrado.tokenVersion ?? 0
+      },
       process.env.JWT_SECRET,
       { expiresIn: "2h" }
     );
@@ -174,6 +183,20 @@ app.post("/api/login", async (req, res) => {
     console.error(error);
     res.status(500).json({
       error: "Error al iniciar sesión"
+    });
+  }
+});
+
+// Cerrar sesión e invalidar los tokens emitidos previamente
+app.post("/api/logout", autenticar, async (req, res) => {
+  try {
+    req.usuario.tokenVersion = (req.usuario.tokenVersion ?? 0) + 1;
+    await req.usuario.save();
+    res.status(204).end();
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Error al cerrar sesión"
     });
   }
 });
