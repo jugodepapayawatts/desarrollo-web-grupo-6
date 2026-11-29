@@ -34,6 +34,10 @@ const usuarioSchema = new mongoose.Schema({
     enum: ["jugador", "moderador", "administrador"],
     default: "jugador"
   },
+  tokenVersion: {
+    type: Number,
+    default: 0
+  },
   saldo: {
     type: Number,
     default: 10000,

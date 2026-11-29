@@ -17,7 +17,7 @@ const carpetaActual = path.dirname(
   fileURLToPath(import.meta.url)
 );
 
-const frontend = path.resolve(carpetaActual, "..");
+const frontend = path.resolve(carpetaActual, "../frontend/dist");
 
 if (!process.env.MONGODB_URI ||
     !process.env.JWT_SECRET ||
@@ -30,6 +30,7 @@ function datosUsuario(usuario) {
   return {
     id: usuario._id,
     nombre: usuario.nombre,
+    apellido: usuario.apellido,
     usuario: usuario.usuario,
     correo: usuario.correo,
     rol: usuario.rol,
@@ -37,10 +38,53 @@ function datosUsuario(usuario) {
   };
 }
 
+async function autenticar(req, res, next) {
+  const authorization = req.headers.authorization || "";
+
+  if (!authorization.startsWith("Bearer ")) {
+    return res.status(401).json({
+      error: "Debes iniciar sesión"
+    });
+  }
+
+  let datos;
+  try {
+    const token = authorization.slice(7);
+    datos = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    return res.status(401).json({
+      error: "Sesión inválida o vencida"
+    });
+  }
+
+  if (typeof datos.sub !== "string" ||
+      !mongoose.isValidObjectId(datos.sub)) {
+    return res.status(401).json({
+      error: "Sesión inválida o vencida"
+    });
+  }
+
+  const usuario = await Usuario.findById(datos.sub);
+  if (!usuario) {
+    return res.status(401).json({
+      error: "Cuenta no encontrada"
+    });
+  }
+
+  if ((datos.v ?? 0) !== (usuario.tokenVersion ?? 0)) {
+    return res.status(401).json({
+      error: "Sesión inválida o vencida"
+    });
+  }
+
+  req.usuario = usuario;
+  next();
+}
+
 // Registrar cuenta
 app.post("/api/registro", async (req, res) => {
   try {
-    const { nombre, apellido, correo, usuario, contrasena } = req.body;
+    const { nombre, apellido, correo, usuario, contrasena, edad } = req.body || {};
 
     if (![nombre, apellido, correo, usuario, contrasena]
       .every(campo => typeof campo === "string" && campo.trim())) {
@@ -48,6 +92,38 @@ app.post("/api/registro", async (req, res) => {
         error: "Completa todos los campos"
       });
     }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
+      return res.status(400).json({
+        error: "El correo no tiene un formato válido"
+      });
+    }
+
+    if (usuario.trim().length < 3 || usuario.trim().length > 20) {
+      return res.status(400).json({
+        error: "El usuario debe tener entre 3 y 20 caracteres"
+      });
+    }
+
+    const patronNombre = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü ]+$/;
+    if (!patronNombre.test(nombre)) {
+      return res.status(400).json({
+        error: "El nombre solo puede contener letras y espacios"
+      });
+    }
+
+    if (!patronNombre.test(apellido)) {
+      return res.status(400).json({
+        error: "El apellido solo puede contener letras y espacios"
+      });
+    }
+
+    if (!Number.isInteger(edad) || edad < 18 || edad > 100) {
+      return res.status(400).json({
+        error: "debes de tener entre 18 y 100 años para jugar en casino nova"
+      });
+    }
+    
 
     if (contrasena.length < 8 ||
         Buffer.byteLength(contrasena, "utf8") > 72) {
@@ -100,7 +176,7 @@ app.post("/api/registro", async (req, res) => {
 // Iniciar sesión
 app.post("/api/login", async (req, res) => {
   try {
-    const { usuario, contrasena } = req.body;
+    const { usuario, contrasena } = req.body || {};
 
     if (typeof usuario !== "string" ||
         typeof contrasena !== "string") {
@@ -123,7 +199,10 @@ app.post("/api/login", async (req, res) => {
     }
 
     const token = jwt.sign(
-      { sub: encontrado._id.toString() },
+      {
+        sub: encontrado._id.toString(),
+        v: encontrado.tokenVersion ?? 0
+      },
       process.env.JWT_SECRET,
       { expiresIn: "2h" }
     );
@@ -141,47 +220,105 @@ app.post("/api/login", async (req, res) => {
   }
 });
 
-// Ver perfil autenticado
-app.get("/api/perfil", async (req, res) => {
+// Cerrar sesión e invalidar los tokens emitidos previamente
+app.post("/api/logout", autenticar, async (req, res) => {
   try {
-    const authorization = req.headers.authorization || "";
-
-    if (!authorization.startsWith("Bearer ")) {
-      return res.status(401).json({
-        error: "Debes iniciar sesión"
-      });
-    }
-
-    const token = authorization.slice(7);
-    const datos = jwt.verify(token, process.env.JWT_SECRET);
-    const usuario = await Usuario.findById(datos.sub);
-
-    if (!usuario) {
-      return res.status(401).json({
-        error: "Cuenta no encontrada"
-      });
-    }
-
-    res.json({ usuario: datosUsuario(usuario) });
-
-  } catch {
-    res.status(401).json({
-      error: "Sesión inválida o vencida"
+    req.usuario.tokenVersion = (req.usuario.tokenVersion ?? 0) + 1;
+    await req.usuario.save();
+    res.status(204).end();
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Error al cerrar sesión"
     });
   }
 });
 
-// Juego Dados
-app.post("/api/dados/jugar", async (req, res) => {
-  let datos;
+// Ver perfil autenticado
+app.get("/api/perfil", autenticar, async (req, res) => {
+  res.json({ usuario: datosUsuario(req.usuario) });
+});
 
+app.patch("/api/perfil", autenticar, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-    datos = jwt.verify(token, process.env.JWT_SECRET);
-  } catch {
-    return res.status(401).json({ error: "Inicia sesión" });
-  }
+    const body = req.body || {};
+    const cambios = {};
+    const patronNombre = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü ]+$/;
 
+    for (const campo of ["nombre", "apellido", "correo"]) {
+      if (!Object.prototype.hasOwnProperty.call(body, campo)) continue;
+
+      const valor = body[campo];
+      if (typeof valor !== "string" || !valor.trim()) {
+        return res.status(400).json({ error: "Completa todos los campos" });
+      }
+
+      const valorNormalizado = valor.trim();
+
+      if (campo === "correo") {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valorNormalizado)) {
+          return res.status(400).json({
+            error: "El correo no tiene un formato válido"
+          });
+        }
+        cambios.correo = valorNormalizado.toLowerCase();
+      } else {
+        if (!patronNombre.test(valorNormalizado)) {
+          return res.status(400).json({
+            error: `El ${campo} solo puede contener letras y espacios`
+          });
+        }
+        cambios[campo] = valorNormalizado;
+      }
+    }
+
+    if (Object.keys(cambios).length === 0) {
+      return res.status(400).json({
+        error: "Incluye al menos un campo válido"
+      });
+    }
+
+    if (cambios.correo) {
+      const existe = await Usuario.findOne({
+        correo: cambios.correo,
+        _id: { $ne: req.usuario._id }
+      });
+
+      if (existe) {
+        return res.status(409).json({ error: "El correo ya existe" });
+      }
+    }
+
+    Object.assign(req.usuario, cambios);
+    await req.usuario.save();
+
+    return res.status(200).json({
+      usuario: datosUsuario(req.usuario)
+    });
+  } catch (error) {
+    console.error(error);
+    const correoDuplicado = error.code === 11000;
+    return res.status(correoDuplicado ? 409 : 500).json({
+      error: correoDuplicado
+        ? "El correo ya existe"
+        : "Error al actualizar perfil"
+    });
+  }
+});
+
+app.delete("/api/perfil", autenticar, async (req, res) => {
+  try {
+    await Partida.deleteMany({ usuario: req.usuario._id });
+    await Usuario.findByIdAndDelete(req.usuario._id);
+    return res.status(204).end();
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Error al eliminar perfil" });
+  }
+});
+
+// Juego Dados
+app.post("/api/dados/jugar", autenticar, async (req, res) => {
   const { tipo, valor, monto, solicitudId } = req.body || {};
 
   const apuestaValida =
@@ -213,7 +350,7 @@ app.post("/api/dados/jugar", async (req, res) => {
     let resultado;
 
     await session.withTransaction(async () => {
-      const usuario = await Usuario.findById(datos.sub)
+      const usuario = await Usuario.findById(req.usuario._id)
         .session(session);
 
       if (!usuario) {
@@ -304,16 +441,7 @@ app.post("/api/dados/jugar", async (req, res) => {
 });
 
 // Juego Ruleta
-app.post("/api/ruleta/jugar", async (req, res) => {
-  let datos;
-
-  try {
-    const token = req.headers.authorization?.split(" ")[1];
-    datos = jwt.verify(token, process.env.JWT_SECRET);
-  } catch {
-    return res.status(401).json({ error: "Inicia sesión" });
-  }
-
+app.post("/api/ruleta/jugar", autenticar, async (req, res) => {
   const { apuesta, monto, solicitudId } = req.body || {};
 
   const apuestasValidas = [
@@ -342,7 +470,7 @@ app.post("/api/ruleta/jugar", async (req, res) => {
         throw new Error("Partida duplicada");
       }
 
-      const usuario = await Usuario.findById(datos.sub)
+      const usuario = await Usuario.findById(req.usuario._id)
         .session(session);
 
       if (!usuario) {
@@ -442,25 +570,14 @@ app.post("/api/ruleta/jugar", async (req, res) => {
 
 
  // Juego Tragamonedas
-app.get("/api/tragamonedas/estado", async (req, res) => {
-  let datos;
+app.get("/api/tragamonedas/estado", autenticar, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-    datos = jwt.verify(token, process.env.JWT_SECRET);
-  } catch {
-    return res.status(401).json({ error: "Inicia sesión" });
-  }
-
-  try {
-    const usuario = await Usuario.findById(datos.sub);
-    if (!usuario) return res.status(401).json({ error: "Cuenta no encontrada" });
-
     const ultima = await Partida.findOne({
-      usuario: usuario._id, juego: "Tragamonedas"
+      usuario: req.usuario._id, juego: "Tragamonedas"
     }).sort({ createdAt: -1, _id: -1 });
 
     res.json({
-      saldo: usuario.saldo,
+      saldo: req.usuario.saldo,
       jackpot: ultima?.detalle?.jackpot ?? 2500
     });
   } catch (error) {
@@ -469,15 +586,7 @@ app.get("/api/tragamonedas/estado", async (req, res) => {
   }
 });
 
-app.post("/api/tragamonedas/jugar", async (req, res) => {
-  let datos;
-  try {
-    const token = req.headers.authorization?.split(" ")[1];
-    datos = jwt.verify(token, process.env.JWT_SECRET);
-  } catch {
-    return res.status(401).json({ error: "Inicia sesión" });
-  }
-
+app.post("/api/tragamonedas/jugar", autenticar, async (req, res) => {
   const { monto, solicitudId } = req.body || {};
   if (![10, 20, 50, 100].includes(monto) ||
       typeof solicitudId !== "string" ||
@@ -493,7 +602,7 @@ app.post("/api/tragamonedas/jugar", async (req, res) => {
       const repetida = await Partida.findOne({ solicitudId }).session(session);
       if (repetida) throw new Error("Partida duplicada");
 
-      const usuario = await Usuario.findById(datos.sub).session(session);
+      const usuario = await Usuario.findById(req.usuario._id).session(session);
       if (!usuario) throw new Error("Usuario no encontrado");
       if (usuario.saldo < monto) throw new Error("Saldo insuficiente");
 
@@ -572,15 +681,7 @@ app.post("/api/tragamonedas/jugar", async (req, res) => {
 
 
 // Juego Blackjack (créditos virtuales)
-app.post("/api/blackjack/jugar", async (req, res) => {
-  let datos;
-  try {
-    const token = req.headers.authorization?.split(" ")[1];
-    datos = jwt.verify(token, process.env.JWT_SECRET);
-  } catch {
-    return res.status(401).json({ error: "Inicia sesión" });
-  }
-
+app.post("/api/blackjack/jugar", autenticar, async (req, res) => {
   const { accion, monto, solicitudId, paso } = req.body || {};
   if (!["iniciar", "pedir", "plantarse", "estado"].includes(accion) ||
       typeof solicitudId !== "string" ||
@@ -623,7 +724,7 @@ app.post("/api/blackjack/jugar", async (req, res) => {
   try {
     let respuesta;
     await session.withTransaction(async () => {
-      const usuario = await Usuario.findById(datos.sub).session(session);
+      const usuario = await Usuario.findById(req.usuario._id).session(session);
       if (!usuario) throw new Error("Usuario no encontrado");
       let partida = await Partida.findOne({ solicitudId }).session(session);
 
@@ -720,28 +821,10 @@ app.post("/api/blackjack/jugar", async (req, res) => {
 });
 
 // Estadísticas de las partidas guardadas
-app.get("/api/estadisticas", async (req, res) => {
-  let datos;
-
-  try {
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
-      return res.status(401).json({
-        error: "Debes iniciar sesión"
-      });
-    }
-
-    datos = jwt.verify(token, process.env.JWT_SECRET);
-  } catch {
-    return res.status(401).json({
-      error: "Sesión inválida o vencida"
-    });
-  }
-
+app.get("/api/estadisticas", autenticar, async (req, res) => {
   try {
     const partidas = await Partida.find({
-      usuario: datos.sub
+      usuario: req.usuario._id
     }).sort({ createdAt: -1 }).lean();
 
     const ganadas = partidas.filter(
@@ -769,15 +852,65 @@ app.get("/api/estadisticas", async (req, res) => {
   }
 });
 
-// Proteger los archivos del backend
-app.use("/backend", (req, res) => {
-  res.status(404).json({ error: "No encontrado" });
+// Consultar historial de partidas del usuario autenticado
+app.get("/api/historial", autenticar, async (req, res) => {
+  try {
+    const filtro = { usuario: req.usuario._id };
+    if (req.query.juego !== undefined) filtro.juego = req.query.juego;
+
+    const partidas = await Partida.find(filtro)
+      .select("_id juego apuesta premio resultado saldoAnterior saldoPosterior createdAt")
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .lean();
+
+    return res.status(200).json({ partidas });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Error al consultar historial" });
+  }
 });
 
-// Servir la página original
+// Consultar una partida del usuario autenticado
+app.get("/api/historial/:id", autenticar, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ error: "ID de partida inválido" });
+  }
+
+  try {
+    const partida = await Partida.findOne({
+      _id: req.params.id,
+      usuario: req.usuario._id
+    }).select("-detalle").lean();
+
+    if (!partida) {
+      return res.status(404).json({ error: "Partida no encontrada" });
+    }
+
+    return res.status(200).json({ partida });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Error al consultar historial" });
+  }
+});
+
+app.use("/api", (req, res) => res.status(404).json({ error: "Ruta no encontrada" }));
+
+// Servir el build de React
 app.use(express.static(frontend, {
   dotfiles: "ignore"
 }));
+
+app.get("/{*splat}", (req, res) => {
+  res.sendFile(path.join(frontend, "index.html"));
+});
+
+app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "JSON inválido" });
+  }
+  return res.status(500).json({ error: "Error interno del servidor" });
+});
 
 // Conectar a la base de datos
 await mongoose.connect(process.env.MONGODB_URI);
