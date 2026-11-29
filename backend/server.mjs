@@ -30,6 +30,7 @@ function datosUsuario(usuario) {
   return {
     id: usuario._id,
     nombre: usuario.nombre,
+    apellido: usuario.apellido,
     usuario: usuario.usuario,
     correo: usuario.correo,
     rol: usuario.rol,
@@ -83,7 +84,7 @@ async function autenticar(req, res, next) {
 // Registrar cuenta
 app.post("/api/registro", async (req, res) => {
   try {
-    const { nombre, apellido, correo, usuario, contrasena } = req.body;
+    const { nombre, apellido, correo, usuario, contrasena, edad } = req.body;
 
     if (![nombre, apellido, correo, usuario, contrasena]
       .every(campo => typeof campo === "string" && campo.trim())) {
@@ -91,6 +92,38 @@ app.post("/api/registro", async (req, res) => {
         error: "Completa todos los campos"
       });
     }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
+      return res.status(400).json({
+        error: "El correo no tiene un formato válido"
+      });
+    }
+
+    if (usuario.trim().length < 3 || usuario.trim().length > 20) {
+      return res.status(400).json({
+        error: "El usuario debe tener entre 3 y 20 caracteres"
+      });
+    }
+
+    const patronNombre = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü ]+$/;
+    if (!patronNombre.test(nombre)) {
+      return res.status(400).json({
+        error: "El nombre solo puede contener letras y espacios"
+      });
+    }
+
+    if (!patronNombre.test(apellido)) {
+      return res.status(400).json({
+        error: "El apellido solo puede contener letras y espacios"
+      });
+    }
+
+    if (!Number.isInteger(edad) || edad < 18 || edad > 100) {
+      return res.status(400).json({
+        error: "debes de tener entre 18 y 100 años para jugar en casino nova"
+      });
+    }
+    
 
     if (contrasena.length < 8 ||
         Buffer.byteLength(contrasena, "utf8") > 72) {
