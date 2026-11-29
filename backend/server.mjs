@@ -17,7 +17,7 @@ const carpetaActual = path.dirname(
   fileURLToPath(import.meta.url)
 );
 
-const frontend = path.resolve(carpetaActual, "..");
+const frontend = path.resolve(carpetaActual, "../frontend/dist");
 
 if (!process.env.MONGODB_URI ||
     !process.env.JWT_SECRET ||
@@ -896,15 +896,14 @@ app.get("/api/historial/:id", autenticar, async (req, res) => {
 
 app.use("/api", (req, res) => res.status(404).json({ error: "Ruta no encontrada" }));
 
-// Proteger los archivos del backend
-app.use("/backend", (req, res) => {
-  res.status(404).json({ error: "No encontrado" });
-});
-
-// Servir la página original
+// Servir el build de React
 app.use(express.static(frontend, {
   dotfiles: "ignore"
 }));
+
+app.get("/{*splat}", (req, res) => {
+  res.sendFile(path.join(frontend, "index.html"));
+});
 
 app.use((err, req, res, next) => {
   if (err.type === "entity.parse.failed") {
