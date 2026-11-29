@@ -852,6 +852,48 @@ app.get("/api/estadisticas", autenticar, async (req, res) => {
   }
 });
 
+// Consultar historial de partidas del usuario autenticado
+app.get("/api/historial", autenticar, async (req, res) => {
+  try {
+    const filtro = { usuario: req.usuario._id };
+    if (req.query.juego !== undefined) filtro.juego = req.query.juego;
+
+    const partidas = await Partida.find(filtro)
+      .select("_id juego apuesta premio resultado saldoAnterior saldoPosterior createdAt")
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .lean();
+
+    return res.status(200).json({ partidas });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Error al consultar historial" });
+  }
+});
+
+// Consultar una partida del usuario autenticado
+app.get("/api/historial/:id", autenticar, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ error: "ID de partida inválido" });
+  }
+
+  try {
+    const partida = await Partida.findOne({
+      _id: req.params.id,
+      usuario: req.usuario._id
+    }).select("-detalle").lean();
+
+    if (!partida) {
+      return res.status(404).json({ error: "Partida no encontrada" });
+    }
+
+    return res.status(200).json({ partida });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Error al consultar historial" });
+  }
+});
+
 // Proteger los archivos del backend
 app.use("/backend", (req, res) => {
   res.status(404).json({ error: "No encontrado" });
