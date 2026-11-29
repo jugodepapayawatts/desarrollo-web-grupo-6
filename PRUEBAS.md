@@ -18,3 +18,10 @@ Usuario de prueba: prueba1 / clave12345
  P11 | Registro invalido:nombre | - |POST/api/registro | 400| 400| [P11](evidencias/P11_registro_nombre_invalido_400.png) | |
  P12 | Registro invalido:correo | - |POST/api/registro | 400| 400 | [P12](evidencias/P12_registro_correo_invalido_400.png) | |
  P13 | Registro invalido:usuario | - |POST/api/registro | 400| 400 | [P13](evidencias/P13_registro_usuario_invalido_400.png) | |
+| P14 | PATCH válido: nombre | Token válido de prueba1 | PATCH /api/perfil con {"nombre": "Nuevo"} | 200 | 200 | [P14](evidencias/P14_PATCH-nombre_200.png) | |
+| P15 | PATCH intentando cambiar el saldo | Token válido de prueba1 | PATCH /api/perfil con {"nombre": "Prueba", "saldo": 999999} | 200, nombre cambia y saldo se mantiene | 200, nombre cambió y saldo sin cambios | [P15](evidencias/P15_PATCH_nombre_sin_cambio_saldo_200.png) | |
+| P16 | PATCH inválido: correo | Token válido de prueba1 | PATCH /api/perfil con {"correo": "hola"} | 400 | 400 | [P16](evidencias/P16_PATCH_correo_invalido_400.png) | |
+| P17 | PATCH inválido: correo de otro usuario | Token válido de prueba1; prueba2 existe con prueba2@test.com | PATCH /api/perfil con {"correo": 
+| P18 | Eliminar cuenta | Token válido de prueba2 | DELETE /api/perfil con Bearer token (sin body) | 204 sin cuerpo | | [P18](evidencias/P18_DELETE_perfil_prueba2_204.png) | |
+| P19 | Token después de eliminar la cuenta | P18 hecha, mismo token | GET /api/perfil con el mismo token | 401 | | [P19](evidencias/P19_DELETE_GET_perfil_borrado_401.png) | |
+| P20 | Login de cuenta eliminada | P18 hecha | POST /api/login {"usuario": "prueba2", "contrasena": "clave12345"} | 401 | | [P20](evidencias/P20_.DELETE_fallo_cuenta%20no%20existe_401png) | "prueba2@test.com"} | 409 | 409 | [P17](evidencias/P17_PATCH_correo_existente_409.png) | |

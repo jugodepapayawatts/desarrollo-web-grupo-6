@@ -239,6 +239,84 @@ app.get("/api/perfil", autenticar, async (req, res) => {
   res.json({ usuario: datosUsuario(req.usuario) });
 });
 
+app.patch("/api/perfil", autenticar, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const cambios = {};
+    const patronNombre = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü ]+$/;
+
+    for (const campo of ["nombre", "apellido", "correo"]) {
+      if (!Object.prototype.hasOwnProperty.call(body, campo)) continue;
+
+      const valor = body[campo];
+      if (typeof valor !== "string" || !valor.trim()) {
+        return res.status(400).json({ error: "Completa todos los campos" });
+      }
+
+      const valorNormalizado = valor.trim();
+
+      if (campo === "correo") {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valorNormalizado)) {
+          return res.status(400).json({
+            error: "El correo no tiene un formato válido"
+          });
+        }
+        cambios.correo = valorNormalizado.toLowerCase();
+      } else {
+        if (!patronNombre.test(valorNormalizado)) {
+          return res.status(400).json({
+            error: `El ${campo} solo puede contener letras y espacios`
+          });
+        }
+        cambios[campo] = valorNormalizado;
+      }
+    }
+
+    if (Object.keys(cambios).length === 0) {
+      return res.status(400).json({
+        error: "Incluye al menos un campo válido"
+      });
+    }
+
+    if (cambios.correo) {
+      const existe = await Usuario.findOne({
+        correo: cambios.correo,
+        _id: { $ne: req.usuario._id }
+      });
+
+      if (existe) {
+        return res.status(409).json({ error: "El correo ya existe" });
+      }
+    }
+
+    Object.assign(req.usuario, cambios);
+    await req.usuario.save();
+
+    return res.status(200).json({
+      usuario: datosUsuario(req.usuario)
+    });
+  } catch (error) {
+    console.error(error);
+    const correoDuplicado = error.code === 11000;
+    return res.status(correoDuplicado ? 409 : 500).json({
+      error: correoDuplicado
+        ? "El correo ya existe"
+        : "Error al actualizar perfil"
+    });
+  }
+});
+
+app.delete("/api/perfil", autenticar, async (req, res) => {
+  try {
+    await Partida.deleteMany({ usuario: req.usuario._id });
+    await Usuario.findByIdAndDelete(req.usuario._id);
+    return res.status(204).end();
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Error al eliminar perfil" });
+  }
+});
+
 // Juego Dados
 app.post("/api/dados/jugar", autenticar, async (req, res) => {
   const { tipo, valor, monto, solicitudId } = req.body || {};
