@@ -91,10 +91,9 @@ export default function Ruleta({ sesion, cambiarPagina }) {
 
         if (
             !Number.isSafeInteger(cantidad) ||
-            cantidad < 1 ||
-            cantidad > 1000
+            cantidad < 1 
         ) {
-            setMensaje("Ingresa entre 1 y 1000 créditos.");
+            setMensaje("Ingresa una apuesta valida(min:1 credito).");
             return;
         }
 
@@ -269,7 +268,6 @@ export default function Ruleta({ sesion, cambiarPagina }) {
                         id="monto-ruleta"
                         type="number"
                         min="1"
-                        max="1000"
                         step="1"
                         placeholder="Ej.: 100"
                         value={monto}
