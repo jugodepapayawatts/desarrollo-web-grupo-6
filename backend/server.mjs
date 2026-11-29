@@ -84,7 +84,7 @@ async function autenticar(req, res, next) {
 // Registrar cuenta
 app.post("/api/registro", async (req, res) => {
   try {
-    const { nombre, apellido, correo, usuario, contrasena, edad } = req.body;
+    const { nombre, apellido, correo, usuario, contrasena, edad } = req.body || {};
 
     if (![nombre, apellido, correo, usuario, contrasena]
       .every(campo => typeof campo === "string" && campo.trim())) {
@@ -176,7 +176,7 @@ app.post("/api/registro", async (req, res) => {
 // Iniciar sesión
 app.post("/api/login", async (req, res) => {
   try {
-    const { usuario, contrasena } = req.body;
+    const { usuario, contrasena } = req.body || {};
 
     if (typeof usuario !== "string" ||
         typeof contrasena !== "string") {
@@ -894,6 +894,8 @@ app.get("/api/historial/:id", autenticar, async (req, res) => {
   }
 });
 
+app.use("/api", (req, res) => res.status(404).json({ error: "Ruta no encontrada" }));
+
 // Proteger los archivos del backend
 app.use("/backend", (req, res) => {
   res.status(404).json({ error: "No encontrado" });
@@ -903,6 +905,13 @@ app.use("/backend", (req, res) => {
 app.use(express.static(frontend, {
   dotfiles: "ignore"
 }));
+
+app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "JSON inválido" });
+  }
+  return res.status(500).json({ error: "Error interno del servidor" });
+});
 
 // Conectar a la base de datos
 await mongoose.connect(process.env.MONGODB_URI);

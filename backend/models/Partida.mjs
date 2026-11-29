@@ -9,10 +9,12 @@ const partidaSchema = new mongoose.Schema({
   },
   juego: {
     type: String,
+    enum: ["Dados", "Ruleta", "Tragamonedas", "Blackjack"],
     required: true
   },
   apuesta: {
     type: Number,
+    min: 1,
     required: true
   },
   premio: {
@@ -21,6 +23,7 @@ const partidaSchema = new mongoose.Schema({
   },
   resultado: {
     type: String,
+    enum: ["ganada", "perdida", "empate", "en_curso"],
     required: true
   },
   detalle: {
