@@ -1,102 +1,114 @@
-# Proyecto Desarrollo-web: Casino nova
+# Proyecto Desarrollo Web: Casino Nova
 
 ## Descripción
 
-En este proyecto se creó una página de casino ficticia con créditos y apuestas falsas, este proyecto no tiene uso práctico real ya que está enfocado principalmente en la práctica de creación de páginas web.
+Casino Nova es una página de casino ficticio que permite jugar y realizar apuestas con créditos virtuales. El proyecto fue desarrollado con fines académicos y no utiliza dinero real.
 
 ## Tecnologías utilizadas
 
-Para este proyecto se usaron las tecnologías de:
-
-- HTML5
-- CSS3
-- JavaScript
-- Git
-- GitHub
-- AWS EC2
-- Nginx
+- HTML5, CSS3 y JavaScript.
+- React.
+- Vite.
+- Node.js.
+- Express.
+- MongoDB Atlas.
+- Mongoose.
+- JWT y bcrypt.
+- Git y GitHub.
+- AWS EC2 y Nginx.
 
 ## Funcionalidades
 
-La página del casino cuenta con varias funcionalidades como:
-
-- Barra de navegación.
-- Página de inicio.
-- Presentación de los juegos disponibles.
-- Sección informativa sobre cada juego.
-- Perfil de usuario.
-- Visualización de saldo y estadísticas.
-- Formulario de creación de cuenta.
-- Formulario de inicio de sesión.
-- Botones y enlaces de navegación dentro de la página.
+- Registro e inicio de sesión.
+- Edición y eliminación de cuentas.
+- Perfil del jugador.
 - Sistema de saldo compartido entre los juegos.
-- Almacenamiento temporal de los datos del usuario.
-- Registro de estadísticas de las partidas.
+- Historial y estadísticas de las partidas.
+- Almacenamiento permanente de usuarios, saldo y partidas.
+- Validación de datos y protección de rutas.
+- Diseño adaptable a distintos tamaños de pantalla.
 
-Además de esto los juegos con los que cuenta son:
+## Juegos disponibles
 
-- Ruleta (implementada).
-- Dados (pendiente).
-- Blackjack (implementado).
-- Tragamonedas (pendiente).
+- Ruleta.
+- Dados.
+- Blackjack.
+- Tragamonedas.
+
+Los cuatro juegos permiten realizar apuestas utilizando el saldo virtual del usuario. Las ganancias y pérdidas se registran en la base de datos.
 
 ## Estructura del proyecto
 
-El proyecto cuenta con una estructura simple siendo esta:
-
-- `index.html` → estructura y contenido de la página principal.
-- `styles.css` → estilos y diseño visual.
-- `README.md` → documentación del proyecto.
-- Archivos HTML separados para inicio de sesión, crear cuenta, perfil y juegos.
-- `Saldo.js` → manejo del saldo y estadísticas del usuario.
-- Carpetas de Blackjack y Ruleta → contienen sus respectivos archivos HTML, CSS y JavaScript.
-
-## Diseño
-
-El diseño de la página utiliza:
-
-- Fondo de color morado oscuro.
-- Títulos y bordes de color dorado.
-- Botones con fondo negro.
-- Bordes redondeados.
-- Distribución centrada de los elementos para que se vea más ordenado.
-- Efectos visuales cuando pasa el cursor sobre los botones.
-
-El objetivo del diseño es parecerse lo más posible a un casino de verdad.
+- `frontend/`: interfaz de usuario y juegos desarrollados en React.
+- `backend/`: servidor, rutas de la API y conexión con MongoDB.
+- `backend/models/`: modelos de usuarios y partidas.
+- `evidencias/`: capturas de las pruebas realizadas.
+- `PRUEBAS.md`: documentación de las pruebas.
+- `README.md`: información del proyecto.
 
 ## Instalación y ejecución
 
-Para visualizar el proyecto solo descarga los archivos HTML, CSS y JavaScript y abre el `index.html` directamente en el ordenador, manteniendo los archivos y carpetas en sus respectivas ubicaciones para que todo funcione correctamente.
+Para ejecutar el proyecto se necesita tener instalado Node.js y npm, además de contar con una conexión a MongoDB Atlas.
+
+Crear un archivo `.env` dentro de la carpeta `backend`, utilizando como referencia el archivo `.env.example`.
+
+Configurar las variables `MONGODB_URI`, `JWT_SECRET` y `PORT`.
+
+### Backend
+
+```bash
+cd backend
+npm install
+npm start
+```
+
+### Frontend
+
+Desde la raíz del proyecto, abrir otra terminal y ejecutar:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+La página estará disponible en http://localhost:5173.
+
+### Ejecución en producción
+
+Desde la raíz del proyecto:
+
+```bash
+cd frontend
+npm install
+npm run build
+cd ../backend
+npm install
+npm start
+```
+
+La aplicación integrada estará disponible en http://localhost:3000.
+
+## Base de datos
+
+Se utiliza MongoDB Atlas para almacenar los usuarios, sus saldos y las partidas realizadas. Las contraseñas se almacenan mediante hashes generados con bcrypt.
 
 ## Despliegue
 
-El proyecto fue desplegado en una instancia de AWS EC2 utilizando:
+Para el despliegue se utiliza una instancia de AWS EC2 con Ubuntu y Nginx, junto con el backend de Express y el frontend compilado de React.
 
-- Ubuntu.
-- Nginx.
-- GitHub.
-- Una dirección IP pública para acceder al sitio.
+## Pruebas
 
-Nginx se utiliza como servidor web para mostrar los archivos HTML, CSS y JavaScript del proyecto.
+Las pruebas realizadas y sus resultados se encuentran documentados en el archivo `PRUEBAS.md` y en la carpeta `evidencias`.
 
-## autores
+## Avances de la tercera entrega
 
-Benja Muñoz. Jose Pablo. Vicente Gallardo.
+En esta última entrega se migró la interfaz a React, se implementó el backend con Express y se incorporó MongoDB Atlas para almacenar permanentemente los datos.
 
-## Consideraciones
+También se completaron los cuatro juegos, el sistema de autenticación, la gestión de cuentas y el historial de partidas.
 
-En las últimas actualizaciones se agregaron 2 juegos (Blackjack y Ruleta) en los cuales se puede apostar el saldo disponible del usuario, además las estadísticas del usuario y su saldo son funcionales aunque solo por la sesión.
+## Autores
 
-## Avances de la segunda entrega
-
-En esta segunda entrega se realizaron varios cambios con respecto a la primera versión del proyecto.
-
-Principalmente se separaron las diferentes secciones de la página en archivos HTML independientes, como el inicio de sesión, crear cuenta, perfil y los juegos, ya que anteriormente todo se encontraba dentro de una misma página.
-
-También se implementó JavaScript, lo que permitió agregar funcionalidades que antes no estaban disponibles, como el funcionamiento de Blackjack y Ruleta, el sistema de apuestas y la actualización del saldo.
-
-Se agregó el uso de `sessionStorage` para guardar temporalmente información como el usuario, el saldo y las estadísticas de las partidas. Además, ambos juegos utilizan el mismo saldo, por lo que las ganancias y pérdidas se reflejan en los dos.
-
-Por el momento, el inicio de sesión y la creación de cuentas funcionan de manera simulada, ya que todavía no contamos con una base de datos para guardar la información permanentemente.
-
-Finalmente, los juegos de Dados y Tragamonedas aún no están implementados, por lo que quedan pendientes para la siguiente y ultima entrega.
+- Benjamín Muñoz.
+- José Pablo.
+- Vicente Gallardo.
