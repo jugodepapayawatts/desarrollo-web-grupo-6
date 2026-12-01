@@ -5,8 +5,8 @@ Pruebas manuales hechas con Thunder Client contra `http://localhost:3000`, salvo
 | Dato | Valor |
 |---|---|
 | Usuario de prueba | `prueba1` / `clave12345` |
-| Commit entregado | `COMPLETAR` |
-| URL desplegada | `COMPLETAR` |
+| Commit del código probado en producción | `fe30edb` |
+| URL desplegada | https://54.243.72.252 |
 
 **Cómo leer la tabla**
 
@@ -48,9 +48,9 @@ Pruebas manuales hechas con Thunder Client contra `http://localhost:3000`, salvo
 | P29 | Repetición de P8 tras la corrección | Cambios aplicados (404 en JSON para /api) | POST /api/perfil (método no existe) | 404 en JSON | 404 `{"error": "Ruta no encontrada"}` | OK (corrige P8) | [P29](<evidencias/P29_P8(repetida)_cambio_nombre_error_404.png>) | COMMIT |
 | P30 | Repetición de P27 tras el arreglo | Cambio `req.body \|\| {}` aplicado en login y registro | POST /api/login con Body Text `{malo` (Content-Type: text/plain) | 400 | 400 "Ingresa usuario y contraseña" | OK (corrige P27) | [P30](<evidencias/P30_login_body_no_JSON_400(corregido P27).png>) | COMMIT |
 
-## Casos pendientes (completar antes de entregar)
+## Pruebas de integración y funcionamiento
 
-Estos casos cubren lo que la rúbrica pide y que aún no tiene evidencia: persistencia tras reiniciar Express, validación y reglas de los juegos, aislamiento entre usuarios y logout desde la interfaz. Para cada uno, llenar "Obtenido", cambiar el estado a `OK` o `FALLA`, agregar la captura en `evidencias/` y poner el commit.
+Estas pruebas comprueban la persistencia de datos, las reglas de los juegos, la seguridad, el manejo de sesiones y el funcionamiento de la aplicación en producción.
 
 | ID | Caso | Precondición | Enviado | Esperado | Obtenido | Estado | Evidencia | Commit |
 |---|---|---|---|---|---|---|---|---|
@@ -63,5 +63,26 @@ Estos casos cubren lo que la rúbrica pide y que aún no tiene evidencia: persis
 | P37 | Juego sin sesión | Sin enviar el token (sin Authorization) | Desde la consola del navegador: POST /api/ruleta/jugar `{"apuesta": "rojo", "monto": 100, "solicitudId": "<UUID>"}` sin cabecera Authorization | 401 "Debes iniciar sesión" | 401 "Debes iniciar sesión"; el saldo no cambió | OK | [P37](evidencias/P37_evidencia.png) | COMMIT |
 | P38 | Logout desde la interfaz (React) | Sesión iniciada en la app; token copiado desde DevTools → Application → Session Storage | Pulsar "Cerrar sesión" en la interfaz; luego GET /api/perfil con el token copiado | 401 "Sesión inválida o vencida" | 401 "Sesión inválida o vencida" | OK | [P38](evidencias/P38_evidencia.png) | COMMIT |
 | P39 | Recarga de la interfaz con sesión | Sesión iniciada | Recargar el navegador (F5) estando en Perfil | Se mantiene la sesión y se muestran los datos del jugador | Tras recargar, se mantuvo en Perfil con la sesión iniciada y los datos del jugador | OK | [P39](evidencias/P39_evidencia.png) | COMMIT |
-| P40 | Flujo completo en la URL pública | URL HTTPS desplegada; otro navegador o sesión | Registro → login → jugar → ver historial → editar perfil → logout | Todo funciona contra Express y MongoDB publicados | | PENDIENTE | | |
+| P40 | Flujo completo en la URL pública | URL HTTPS desplegada en AWS | Registro, inicio de sesión, Dados, Ruleta, Tragamonedas, Blackjack, consulta de saldo e historial, edición de perfil y cierre de sesión | Funcionamiento correcto de React, Express y MongoDB Atlas | Todas las funcionalidades probadas correctamente mediante HTTPS | OK | [Evidencias de producción](evidencias/produccion/) | COMMIT |
 | P41 | Responsividad y teclado | App abierta | Repetir el flujo principal a 390 px y a 1366 px de ancho, usando solo Tab y Shift+Tab | Flujo completable en ambos anchos; foco visible; campos con etiqueta | Flujo completable a 390 px y a 1366 px; sin cortes ni scroll horizontal; foco visible al navegar con Tab | OK | [P41](evidencias/P41_responsivo.png) | COMMIT |
+## Evidencias de producción
+
+Pruebas realizadas el 1 de diciembre de 2026 en la aplicación desplegada en AWS EC2 mediante HTTPS.
+
+URL: https://54.243.72.252
+
+| Evidencia | Captura |
+|---|---|
+| Página principal | [Ver captura](evidencias/produccion/01_inicio_https.png) |
+| Certificado HTTPS | [Ver captura](evidencias/produccion/02_certificado_https.png) |
+| Dados | [Ver captura](evidencias/produccion/03_dados.png) |
+| Ruleta | [Ver captura](evidencias/produccion/04_ruleta.png) |
+| Tragamonedas | [Ver captura](evidencias/produccion/05_tragamonedas.png) |
+| Blackjack | [Ver captura](evidencias/produccion/06_blackjack.png) |
+| Perfil, saldo e historial | [Ver captura](evidencias/produccion/07_perfil_historial.png) |
+| MongoDB Atlas | [Captura 1](evidencias/produccion/08_mongodb.png) |
+| MongoDB Atlas | [Captura 2](evidencias/produccion/09_mongodb.png) |
+| MongoDB Atlas | [Captura 3](evidencias/produccion/10_mongodb.png) |
+| Instancia AWS EC2 | [Ver captura](evidencias/produccion/11_aws_ec2.png) |
+
+Se comprobó el funcionamiento de los cuatro juegos desde un dispositivo móvil, la actualización del saldo y el registro de partidas. También se configuró HTTPS con Let's Encrypt y se verificó la renovación automática del certificado.

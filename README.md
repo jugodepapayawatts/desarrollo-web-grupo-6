@@ -95,11 +95,17 @@ Se utiliza MongoDB Atlas para almacenar los usuarios, sus saldos y las partidas 
 
 ## Despliegue
 
-Para el despliegue se utiliza una instancia de AWS EC2 con Ubuntu y Nginx, junto con el backend de Express y el frontend compilado de React.
+El proyecto está desplegado en una instancia de AWS EC2 con Ubuntu y Nginx, junto con el backend de Express y el frontend compilado de React. La página utiliza HTTPS con un certificado de Let's Encrypt y renovación automática.
+
+Página web: https://54.243.72.252
 
 ## Pruebas
 
-Las pruebas realizadas y sus resultados se encuentran documentados en el archivo `PRUEBAS.md` y en la carpeta `evidencias`.
+Las pruebas realizadas y sus resultados se encuentran documentados en [PRUEBAS.md](PRUEBAS.md) y en la carpeta [evidencias](evidencias/).
+
+También se realizaron pruebas en producción desde un computador y un dispositivo móvil, comprobando el funcionamiento de los juegos, el manejo de sesiones, la actualización del saldo y el almacenamiento de partidas en MongoDB Atlas.
+
+Las capturas de estas pruebas se encuentran en [evidencias/produccion](evidencias/produccion/).
 
 ## Avances de la tercera entrega
 
