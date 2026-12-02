@@ -361,3 +361,103 @@ form input:disabled {
     gap: 8px;
     margin: 15px 0;
 }
+/* Informacion de los juegos */
+
+.informacion-juegos {
+    background-color: black;
+    border: 2px solid gold;
+    border-radius: 12px;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+.informacion-juegos h2 {
+    color: gold;
+    font-size: 26px;
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+.introduccion-juegos {
+    color: #cccccc;
+    font-size: 16px;
+    margin-bottom: 25px;
+}
+
+/* Descripcion individual de cada juego */
+
+.descripcion-juegos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.detalle-juego {
+    background-color: #160b2e;
+    border: 1px solid gold;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: left;
+}
+
+.detalle-juego h3 {
+    color: gold;
+    font-size: 20px;
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+.detalle-juego p {
+    color: white;
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Informacion general */
+
+.reglas-generales {
+    margin-top: 30px;
+    padding-top: 15px;
+    border-top: 1px solid gold;
+    text-align: left;
+}
+
+.reglas-generales h3 {
+    color: gold;
+    text-align: center;
+    font-size: 22px;
+}
+
+.reglas-generales p {
+    color: white;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.reglas-generales strong {
+    color: gold;
+}
+
+/* Adaptacion a celulares */
+
+@media (max-width: 600px) {
+    .informacion-juegos {
+        padding: 18px;
+        margin: 25px auto;
+    }
+
+    .descripcion-juegos {
+        grid-template-columns: 1fr;
+    }
+
+    .informacion-juegos h2 {
+        font-size: 22px;
+    }
+
+    .detalle-juego {
+        padding: 15px;
+    }
+}

@@ -81,12 +81,15 @@ function App() {
         </>
       )}
 
-      {pagina === "juegos" && (
-        <>
-          <h2>Juegos disponibles</h2>
-          <Juegos cambiarPagina={setPagina} />
-        </>
-      )}
+{pagina === "juegos" && (
+  <>
+    <h2>Juegos disponibles</h2>
+    <Juegos
+      cambiarPagina={setPagina}
+      mostrarInformacion={true}
+    />
+  </>
+)}
 
         {pagina === "login" && (
   <Login
